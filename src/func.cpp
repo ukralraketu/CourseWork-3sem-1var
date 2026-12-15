@@ -7,6 +7,9 @@ void printHelp() {
     std::cout
         << "\nДоступные команды:\n"
 
+        << "control_case\n"
+        << "    Демонстрация контрольного примера (размер леса = 3).\n\n"
+
         << "demo S\n"
         << "    Демонстрация одного пожара (S = 1, 2 или 3).\n\n"
 
@@ -55,7 +58,7 @@ void initializeForest(Forest& forest, int situation) {
 
     // Изначально все клетки заполнены обычными деревьями.
     for (auto& row : forest) {
-        row.fill(CellStatus::normal_tree);
+        std::fill(row.begin(), row.end(), CellStatus::normal_tree);
     }
 
     // Во втором и третьем вариантах освобождаем десятый столбец.
@@ -74,4 +77,10 @@ void initializeForest(Forest& forest, int situation) {
         forest[14][9] = CellStatus::normal_tree;
         forest[15][9] = CellStatus::normal_tree;
     }
+}
+
+Forest createForest(int size) {
+    return Forest(size, std::vector<CellStatus>(
+        size, CellStatus::empty
+    ));
 }

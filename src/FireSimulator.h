@@ -21,7 +21,8 @@ struct FireResult {
 FireResult simulateFire(
     Forest& forest,
     std::mt19937& generator,
-    bool demo
+    bool demo,
+    bool control
 );
 
 // Вывод текущего состояния леса.

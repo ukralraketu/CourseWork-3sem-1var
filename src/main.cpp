@@ -10,6 +10,8 @@
 #define NOMINMAX
 #include <Windows.h>
 
+ int FOREST_SIZE = 30;
+
 int main() {
 
     SetConsoleCP(CP_UTF8);       // Ввод в UTF-8 (65001)
@@ -26,7 +28,7 @@ int main() {
     std::string command;
     // Основной цикл обработки команд.
     while (true) {
-
+        FOREST_SIZE = 30;
         std::cout << "> ";
 
         if (!(std::cin >> command)) {
@@ -41,6 +43,23 @@ int main() {
         // Вывод справки.
         if (command == "help") {
             printHelp();
+            continue;
+        }
+
+        if (command == "control_case") {
+            FOREST_SIZE = 3;
+            Forest forest = createForest(FOREST_SIZE);
+            initializeForest(forest, 1);
+            // Запускаем моделирование с выводом карты.
+            FireResult result = simulateFire(forest, generator, false, true);
+            std::cout << "\nРезультаты демонстрации:\n";
+            std::cout << "Количество сгоревших деревьев: "
+                      << result.burnedTrees << '\n';
+            std::cout << "Длительность пожара: "
+                      << result.durationMinutes << " мин.\n";
+            std::cout << "Сгоревших деревьев правее десятого столбца: "
+                      << result.burnedRightOfColumn10 << '\n';
+            FOREST_SIZE = 30;
             continue;
         }
 
@@ -72,10 +91,10 @@ int main() {
                 continue;
             }
 
-            Forest forest;
+            Forest forest = createForest(FOREST_SIZE);
             initializeForest(forest, situation);
             // Запускаем моделирование с выводом карты.
-            FireResult result = simulateFire(forest, generator, true);
+            FireResult result = simulateFire(forest, generator, true, false);
             std::cout << "\nРезультаты демонстрации:\n";
             std::cout << "Количество сгоревших деревьев: "
                       << result.burnedTrees << '\n';
@@ -117,7 +136,7 @@ int main() {
                   << experiments << " пожаров...\n";
 
         // Матрица создаётся один раз.
-        Forest forest;
+        Forest forest = createForest(FOREST_SIZE);
 
         // Проводим серию экспериментов.
         for (int i = 0; i < experiments; ++i) {
@@ -129,7 +148,7 @@ int main() {
 
             // Проводим один пожар.
             FireResult result =
-                simulateFire(forest, generator, false);
+                simulateFire(forest, generator, false, false);
 
             results.push_back(result);
         }

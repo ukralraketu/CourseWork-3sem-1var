@@ -9,7 +9,7 @@ void printForest(const Forest& forest) {
     // Вывод номеров столбцов.
     std::cout << "    ";
     for (int column = 1; column <= FOREST_SIZE; ++column) {
-        std::cout <<  "" << column % 10;
+        std::cout <<  " " << column % 10;
     }
     std::cout << '\n';
     // Вывод строк леса.
@@ -43,7 +43,8 @@ void printForest(const Forest& forest) {
 FireResult simulateFire(
     Forest& forest,
     std::mt19937& generator,
-    bool demo
+    bool demo,
+    bool control
 ) {
 
     FireResult result;
@@ -64,9 +65,14 @@ FireResult simulateFire(
 
     // Начальное возгорание: строка 15, столбец 3.
     // В программе индексация начинается с нуля.
-    forest[14][2] = CellStatus::burning_tree;
-
-    fireQueue.push({14, 2});
+    if (control) {
+        forest[0][0] = CellStatus::burning_tree;
+        fireQueue.push({0, 0});
+    } else {
+        forest[14][2] = CellStatus::burning_tree;
+        fireQueue.push({14, 2});
+    }
+    
 
     // Смещения для проверки четырёх соседей:
     // сверху, снизу, слева и справа.
@@ -77,14 +83,17 @@ FireResult simulateFire(
     std::bernoulli_distribution ignition(0.65);
 
     // Начальное состояние леса для демонстрационного режима.
-    if (demo) {
+    if (demo || control) {
         std::cout << "\nНачальное состояние леса:\n";
         printForest(forest);
     }
-
+    
     // Пожар продолжается, пока очередь не опустеет.
     while (!fireQueue.empty()) {
 
+        if (control) {
+            std::cout << "\nРабота рандомайзера на этом этапе:";
+        }
         // Запоминаем количество горящих деревьев
         // в начале текущей условной минуты.
         const std::size_t burningAtStart = fireQueue.size();
@@ -116,14 +125,17 @@ FireResult simulateFire(
 
                     continue;
                 }
-
                 // Проверяем вероятность распространения огня.
                 if (ignition(generator)) {
+                    if(control) std::cout << " true";
                     // Переводим дерево в состояние горящего.
                     forest[nextRow][nextColumn] = CellStatus::burning_tree;
 
                     // Добавляем его координаты в конец очереди.
                     fireQueue.push({ nextRow, nextColumn });
+                }
+                else {
+                    if (control) std::cout << " false";
                 }
             }
 
@@ -143,7 +155,7 @@ FireResult simulateFire(
         ++result.durationMinutes;
 
         // Выводим карту после каждой условной минуты.
-        if (demo) {
+        if (demo || control) {
 
             std::cout << "\nПосле условной минуты "
                       << result.durationMinutes << ":\n";

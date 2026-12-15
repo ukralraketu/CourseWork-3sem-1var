@@ -1,10 +1,10 @@
 #pragma once
 
-#include <array>
+#include <vector>
 #include <string>
 
 // Размер леса согласно заданию.
-constexpr int FOREST_SIZE = 30;
+extern int FOREST_SIZE;
 
 // Возможные состояния клеток леса.
 enum class CellStatus {
@@ -15,10 +15,7 @@ enum class CellStatus {
 };
 
 // Матрица леса размером 30 на 30.
-using Forest = std::array<
-    std::array<CellStatus,FOREST_SIZE>,
-    FOREST_SIZE
->;
+using Forest = std::vector<std::vector<CellStatus>>;
 
 // Создание леса и настройка выбранной ситуации.
 // 1 — лес без противопожарной полосы.
@@ -28,3 +25,4 @@ void initializeForest(Forest& forest, int situation);
 
 int getSituation(const std::string& command);
 void printHelp();
+Forest createForest(int size);
